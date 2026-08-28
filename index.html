@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f4f8f6" />
+  <title>2026 올림픽수영장 자원순환 퀴즈 이벤트</title>
+  <style>
+    :root {
+      --bg: #f4f8f6;
+      --surface: #ffffff;
+      --surface-soft: #f8fbfa;
+      --text: #1f2a26;
+      --muted: #66736d;
+      --line: #dce7e2;
+      --primary: #176b55;
+      --primary-dark: #0f5744;
+      --accent: #e9f4ef;
+      --blue-soft: #edf5fa;
+      --blue-line: #cfe0ea;
+      --correct: #207a4f;
+      --correct-bg: #eaf7f0;
+      --wrong: #b84949;
+      --wrong-bg: #fff0f0;
+      --shadow: 0 16px 44px rgba(28, 66, 53, 0.10);
+      --radius-xl: 26px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      background:
+        radial-gradient(circle at top left, rgba(31, 130, 98, 0.10), transparent 28%),
+        linear-gradient(180deg, #f6faf8 0%, var(--bg) 100%);
+      color: var(--text);
+      font-family:
+        Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+      line-height: 1.55;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      min-height: 100svh;
+      display: flex;
+      justify-content: center;
+      padding: 18px 14px 28px;
+    }
+
+    .shell {
+      width: min(100%, 520px);
+    }
+
+    .top-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 4px 4px 14px;
+      color: #355149;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: 0 6px 18px rgba(36, 83, 67, 0.07);
+      font-size: 14px;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: rgba(255,255,255,0.97);
+      border: 1px solid rgba(213, 227, 220, 0.95);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .start-card {
+      padding: 30px 24px 24px;
+      min-height: calc(100svh - 84px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      min-height: 32px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--primary-dark);
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    h1, h2, p {
+      margin-top: 0;
+    }
+
+    .start-title {
+      font-size: clamp(30px, 8vw, 42px);
+      line-height: 1.16;
+      letter-spacing: -0.045em;
+      margin-bottom: 18px;
+    }
+
+    .start-desc {
+      color: var(--muted);
+      font-size: 18px;
+      letter-spacing: -0.025em;
+      margin-bottom: 18px;
+    }
+
+    .quiz-meta {
+      margin: 4px 0 34px;
+      padding: 15px 17px;
+      border-radius: var(--radius-lg);
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      font-size: 17px;
+      font-weight: 800;
+      color: #31483f;
+      text-align: center;
+    }
+
+    .primary-btn,
+    .secondary-btn {
+      width: 100%;
+      min-height: 58px;
+      border: 0;
+      border-radius: 16px;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .primary-btn {
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 10px 24px rgba(23, 107, 85, 0.22);
+    }
+
+    .primary-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .primary-btn:active,
+    .secondary-btn:active,
+    .choice:active {
+      transform: scale(0.988);
+    }
+
+    .primary-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.42;
+      box-shadow: none;
+    }
+
+    .secondary-btn {
+      color: #315047;
+      background: #eef4f1;
+      border: 1px solid #d6e3dc;
+      min-height: 52px;
+      font-size: 16px;
+    }
+
+    .quiz-card {
+      padding: 20px 18px 18px;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 9px;
+    }
+
+    .progress-label {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .progress-count {
+      min-width: 62px;
+      text-align: right;
+      color: var(--primary-dark);
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e6efeb;
+      margin-bottom: 24px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 20%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #277d63, #4d9b84);
+      transition: width 0.28s ease;
+    }
+
+    .question-number {
+      color: var(--primary);
+      font-size: 14px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-size: clamp(22px, 5.8vw, 29px);
+      line-height: 1.36;
+      letter-spacing: -0.035em;
+      margin-bottom: 20px;
+    }
+
+    .choices {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .choice {
+      width: 100%;
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px;
+      min-height: 64px;
+      border-radius: var(--radius-md);
+      background: #fff;
+      color: var(--text);
+      border: 2px solid #e2e9e6;
+      text-align: left;
+      font-size: 17px;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+
+    .choice:hover {
+      border-color: #bfd4ca;
+      background: #fbfdfc;
+    }
+
+    .choice-letter {
+      flex: 0 0 auto;
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      background: #eef4f1;
+      color: #315047;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .choice.selected {
+      border-color: var(--primary);
+      background: #f1f8f5;
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .choice.selected .choice-letter {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .choice.locked {
+      cursor: default;
+    }
+
+    .choice.correct {
+      border-color: var(--correct);
+      background: var(--correct-bg);
+    }
+
+    .choice.correct .choice-letter {
+      background: var(--correct);
+      color: #fff;
+    }
+
+    .choice.wrong {
+      border-color: var(--wrong);
+      background: var(--wrong-bg);
+    }
+
+    .choice.wrong .choice-letter {
+      background: var(--wrong);
+      color: #fff;
+    }
+
+    .feedback {
+      display: none;
+      margin: 2px 0 18px;
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback-title {
+      font-size: 18px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .feedback-title.correct-text {
+      color: var(--correct);
+    }
+
+    .feedback-title.wrong-text {
+      color: var(--wrong);
+    }
+
+    .feedback-explanation {
+      margin: 0;
+      color: #4c5d56;
+      font-size: 15.5px;
+      line-height: 1.6;
+      word-break: keep-all;
+    }
+
+    .result-card {
+      padding: 20px 18px 18px;
+      text-align: center;
+    }
+
+    .result-event {
+      margin-bottom: 12px;
+      color: #42574f;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .result-complete {
+      margin-bottom: 4px;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+    }
+
+    .result-label {
+      margin-bottom: 4px;
+      color: #506159;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .score-wrap {
+      margin: 4px 0 8px;
+      line-height: 1;
+    }
+
+    .score-number {
+      font-size: clamp(64px, 20vw, 96px);
+      font-weight: 950;
+      letter-spacing: -0.065em;
+      color: #173f34;
+    }
+
+    .score-unit {
+      margin-left: 4px;
+      font-size: 28px;
+      font-weight: 900;
+      color: #315047;
+    }
+
+    .score-total {
+      margin: 0 0 16px;
+      color: #79867f;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .result-message {
+      margin: 0 0 15px;
+      padding: 14px 15px;
+      border: 1px solid var(--blue-line);
+      border-radius: 16px;
+      background: var(--blue-soft);
+      color: #294c5e;
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.55;
+      white-space: pre-line;
+    }
+
+    .capture-note {
+      margin: 0 0 16px;
+      padding: 14px 15px;
+      border-radius: 16px;
+      background: #fff8df;
+      border: 1px solid #eee2ad;
+      color: #604f17;
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1.45;
+      white-space: pre-line;
+    }
+
+    .result-actions {
+      display: grid;
+      gap: 10px;
+    }
+
+    .privacy-note {
+      margin: 14px 6px 0;
+      color: #7b8982;
+      font-size: 12.5px;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    @media (max-height: 720px) {
+      .app {
+        padding-top: 10px;
+      }
+
+      .top-brand {
+        margin-bottom: 8px;
+      }
+
+      .result-card {
+        padding-top: 15px;
+      }
+
+      .score-number {
+        font-size: clamp(58px, 17vw, 78px);
+      }
+
+      .result-message,
+      .capture-note {
+        padding: 11px 13px;
+        margin-bottom: 11px;
+      }
+
+      .primary-btn {
+        min-height: 52px;
+      }
+
+      .secondary-btn {
+        min-height: 48px;
+      }
+    }
+
+    @media (min-width: 700px) {
+      .app {
+        align-items: center;
+        padding-top: 28px;
+      }
+
+      .start-card {
+        min-height: auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="shell">
+      <div class="top-brand" aria-label="올림픽수영장">
+        <div class="brand-mark" aria-hidden="true">♻</div>
+        <span>올림픽수영장</span>
+      </div>
+
+      <!-- 시작 화면 -->
+      <section id="startScreen" class="screen active" aria-labelledby="startTitle">
+        <div class="card start-card">
+          <div class="eyebrow">2026년도-4차 환경주간 캠페인</div>
+          <h1 id="startTitle" class="start-title">자원순환,<br>얼마나 알고 있나요?</h1>
+          <p class="start-desc">
+            일상 속에서 자주 헷갈리는<br>
+            자원순환 상식을 확인해보세요!
+          </p>
+          <div class="quiz-meta">총 5문제 · 100점 만점</div>
+          <button id="startBtn" class="primary-btn" type="button">퀴즈 시작하기</button>
+        </div>
+      </section>
+
+      <!-- 퀴즈 화면 -->
+      <section id="quizScreen" class="screen" aria-labelledby="questionText">
+        <div class="card quiz-card">
+          <div class="progress-row">
+            <div class="progress-label">자원순환 퀴즈</div>
+            <div id="progressCount" class="progress-count">1 / 5</div>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div id="progressBar" class="progress-bar"></div>
+          </div>
+
+          <div id="questionNumber" class="question-number">QUESTION 1</div>
+          <h2 id="questionText" class="question-text"></h2>
+
+          <div id="choices" class="choices" role="radiogroup" aria-label="답변 선택"></div>
+
+          <div id="feedback" class="feedback" aria-live="polite">
+            <div id="feedbackTitle" class="feedback-title"></div>
+            <p id="feedbackExplanation" class="feedback-explanation"></p>
+          </div>
+
+          <button id="checkBtn" class="primary-btn" type="button" disabled>정답 확인</button>
+          <button id="nextBtn" class="primary-btn" type="button" style="display:none;">다음 문제</button>
+        </div>
+        <p class="privacy-note">선택한 답안과 점수는 현재 브라우저 안에서만 계산되며 저장되지 않습니다.</p>
+      </section>
+
+      <!-- 결과 화면 -->
+      <section id="resultScreen" class="screen" aria-labelledby="resultHeading">
+        <div class="card result-card">
+          <div class="result-event">2026년도-4차 올림픽수영장과 함께하는 환경주간 캠페인</div>
+          <div class="result-complete">QUIZ COMPLETE</div>
+          <div id="resultHeading" class="result-label">나의 자원순환 점수</div>
+
+          <div class="score-wrap" aria-label="최종 점수">
+            <span id="scoreNumber" class="score-number">0</span>
+            <span class="score-unit">점</span>
+          </div>
+          <div class="score-total">/ 100점</div>
+
+          <div id="resultMessage" class="result-message"></div>
+
+          <div class="capture-note">이벤트 참여를 위해
+현재 점수 화면을 캡처해주세요.</div>
+
+          <div class="result-actions">
+            <button id="applyBtn" class="primary-btn" type="button">이벤트 응모하기</button>
+            <button id="retryBtn" class="secondary-btn" type="button">다시 풀기</button>
+          </div>
+        </div>
+        <p class="privacy-note">이 페이지에서는 로그인·회원가입·개인정보 저장 기능을 사용하지 않습니다.</p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // 네이버폼 주소는 아래 한 줄만 수정하면 됩니다.
+    const NAVER_FORM_URL = "https://naver.me/5B0Jyt3W";
+
+    const quizData = [
+      {
+        question: "다 마신 투명 생수 페트병을 올바르게 배출하는 방법은?",
+        choices: [
+          "내용물이 조금 남아 있어도 그대로 버린다",
+          "라벨을 붙인 채 일반 플라스틱과 함께 버린다",
+          "내용물을 비우고 라벨을 제거한 뒤 찌그러뜨려 별도 배출한다",
+          "종량제 봉투에 버린다"
+        ],
+        answer: 2,
+        explanation: "생수·음료 투명페트병은 내용물을 비우고 라벨을 제거한 뒤 찌그러뜨려 투명페트병 전용 수거함 등에 별도로 배출합니다."
+      },
+      {
+        question: "다음 중 일반 종이류와 구분하여 별도로 분리배출하는 것이 올바른 것은?",
+        choices: [
+          "우유팩",
+          "신문지",
+          "종이상자",
+          "복사용지"
+        ],
+        answer: 0,
+        explanation: "우유팩과 같은 종이팩은 일반 종이와 재활용 과정이 다르므로 종이팩 전용 수거함 등에 별도로 배출하는 것이 원칙입니다."
+      },
+      {
+        question: "택배 상자를 종이류로 분리배출하기 전에 해야 할 행동은?",
+        choices: [
+          "상자에 붙은 송장과 테이프 등을 제거한다",
+          "내용물이 없어도 물로 씻는다",
+          "비닐봉투에 넣어서 배출한다",
+          "테이프가 붙어 있는 상태 그대로 배출한다"
+        ],
+        answer: 0,
+        explanation: "택배 상자에 붙어 있는 송장, 테이프 등 종이와 다른 재질은 제거한 뒤 상자를 접어 배출하는 것이 올바른 방법입니다."
+      },
+      {
+        question: "다음 중 여러 재질이 섞여 있고 재질별 분리가 어려워 일반적으로 종량제 봉투에 배출하는 것은?",
+        choices: [
+          "깨끗한 생수 투명페트병",
+          "깨끗한 종이상자",
+          "칫솔",
+          "알루미늄 음료캔"
+        ],
+        answer: 2,
+        explanation: "칫솔처럼 여러 재질이 섞여 있고 재질별 분리가 어려운 제품은 일반적으로 종량제 봉투에 배출합니다."
+      },
+      {
+        question: "투명페트병을 올바르게 별도 분리배출하면 어떤 효과가 있을까요?",
+        choices: [
+          "페트병을 재사용하지 않아도 된다",
+          "고품질 재생원료로 활용할 수 있다",
+          "모든 플라스틱을 같은 방식으로 재활용할 수 있다",
+          "페트병 세척 과정이 완전히 필요 없어지게 된다"
+        ],
+        answer: 1,
+        explanation: "깨끗하게 별도 분리배출된 투명페트병은 고품질 재생원료로 활용되어 의류, 가방, 신발이나 새로운 페트병 등으로 재생산될 수 있습니다."
+      }
+    ];
+
+    const state = {
+      currentQuestion: 0,
+      selectedAnswer: null,
+      answered: false,
+      score: 0
+    };
+
+    const startScreen = document.getElementById("startScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const resultScreen = document.getElementById("resultScreen");
+
+    const startBtn = document.getElementById("startBtn");
+    const progressCount = document.getElementById("progressCount");
+    const progressBar = document.getElementById("progressBar");
+    const questionNumber = document.getElementById("questionNumber");
+    const questionText = document.getElementById("questionText");
+    const choicesContainer = document.getElementById("choices");
+    const feedback = document.getElementById("feedback");
+    const feedbackTitle = document.getElementById("feedbackTitle");
+    const feedbackExplanation = document.getElementById("feedbackExplanation");
+    const checkBtn = document.getElementById("checkBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    const scoreNumber = document.getElementById("scoreNumber");
+    const resultMessage = document.getElementById("resultMessage");
+    const applyBtn = document.getElementById("applyBtn");
+    const retryBtn = document.getElementById("retryBtn");
+
+    function showScreen(screen) {
+      [startScreen, quizScreen, resultScreen].forEach((el) => el.classList.remove("active"));
+      screen.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function resetQuiz() {
+      state.currentQuestion = 0;
+      state.selectedAnswer = null;
+      state.answered = false;
+      state.score = 0;
+
+      feedback.classList.remove("show");
+      checkBtn.style.display = "block";
+      nextBtn.style.display = "none";
+      checkBtn.disabled = true;
+    }
+
+    function startQuiz() {
+      resetQuiz();
+      showScreen(quizScreen);
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const item = quizData[state.currentQuestion];
+      const displayNumber = state.currentQuestion + 1;
+
+      state.selectedAnswer = null;
+      state.answered = false;
+
+      progressCount.textContent = `${displayNumber} / ${quizData.length}`;
+      progressBar.style.width = `${(displayNumber / quizData.length) * 100}%`;
+      questionNumber.textContent = `QUESTION ${displayNumber}`;
+      questionText.textContent = item.question;
+
+      feedback.classList.remove("show");
+      feedbackTitle.textContent = "";
+      feedbackTitle.className = "feedback-title";
+      feedbackExplanation.textContent = "";
+
+      checkBtn.style.display = "block";
+      checkBtn.disabled = true;
+      nextBtn.style.display = "none";
+      nextBtn.textContent = displayNumber === quizData.length ? "결과 확인하기" : "다음 문제";
+
+      choicesContainer.innerHTML = "";
+
+      item.choices.forEach((choiceText, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "choice";
+        button.dataset.index = index;
+        button.setAttribute("role", "radio");
+        button.setAttribute("aria-checked", "false");
+
+        const letter = String.fromCharCode(65 + index);
+
+        button.innerHTML = `
+          <span class="choice-letter">${letter}</span>
+          <span>${choiceText}</span>
+        `;
+
+        button.addEventListener("click", () => selectChoice(index));
+        choicesContainer.appendChild(button);
+      });
+    }
+
+    function selectChoice(index) {
+      if (state.answered) return;
+
+      state.selectedAnswer = index;
+      checkBtn.disabled = false;
+
+      const choiceButtons = [...document.querySelectorAll(".choice")];
+      choiceButtons.forEach((button, buttonIndex) => {
+        const isSelected = buttonIndex === index;
+        button.classList.toggle("selected", isSelected);
+        button.setAttribute("aria-checked", String(isSelected));
+      });
+    }
+
+    function checkAnswer() {
+      if (state.selectedAnswer === null || state.answered) return;
+
+      state.answered = true;
+
+      const item = quizData[state.currentQuestion];
+      const isCorrect = state.selectedAnswer === item.answer;
+      const choiceButtons = [...document.querySelectorAll(".choice")];
+
+      if (isCorrect) {
+        state.score += 20;
+      }
+
+      choiceButtons.forEach((button, index) => {
+        button.classList.add("locked");
+        button.disabled = true;
+
+        if (index === item.answer) {
+          button.classList.add("correct");
+        }
+
+        if (index === state.selectedAnswer && index !== item.answer) {
+          button.classList.add("wrong");
+        }
+      });
+
+      if (isCorrect) {
+        feedbackTitle.textContent = "정답입니다!";
+        feedbackTitle.className = "feedback-title correct-text";
+      } else {
+        const correctLetter = String.fromCharCode(65 + item.answer);
+        const correctText = item.choices[item.answer];
+        feedbackTitle.textContent = `아쉽네요! 정답은 ${correctLetter}. ${correctText}입니다.`;
+        feedbackTitle.className = "feedback-title wrong-text";
+      }
+
+      feedbackExplanation.textContent = item.explanation;
+      feedback.classList.add("show");
+
+      checkBtn.style.display = "none";
+      nextBtn.style.display = "block";
+      nextBtn.focus({ preventScroll: true });
+    }
+
+    function goNext() {
+      if (!state.answered) return;
+
+      if (state.currentQuestion < quizData.length - 1) {
+        state.currentQuestion += 1;
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        showResult();
+      }
+    }
+
+    function getResultMessage(score) {
+      if (score === 100) {
+        return "자원순환 완전정복!\n올바른 분리배출, 이미 잘 알고 계시네요.";
+      }
+
+      if (score >= 60) {
+        return "조금만 더 알면 자원순환 마스터!\n오늘 배운 분리배출 방법을 기억해주세요.";
+      }
+
+      return "오늘부터 하나씩!\n작은 실천이 올바른 자원순환의 시작입니다.";
+    }
+
+    function showResult() {
+      scoreNumber.textContent = state.score;
+      resultMessage.textContent = getResultMessage(state.score);
+      showScreen(resultScreen);
+    }
+
+    startBtn.addEventListener("click", startQuiz);
+    checkBtn.addEventListener("click", checkAnswer);
+    nextBtn.addEventListener("click", goNext);
+
+    applyBtn.addEventListener("click", () => {
+      window.open(NAVER_FORM_URL, "_blank", "noopener,noreferrer");
+    });
+
+    retryBtn.addEventListener("click", () => {
+      resetQuiz();
+      showScreen(startScreen);
+    });
+  </script>
+</body>
+</html>
